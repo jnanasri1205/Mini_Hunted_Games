@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Haunted Mini-Games</title>
+  <style>
+    :root {
+      --card: #131311;
+      --card-flip: #fff;
+      --accent: #ffd54f;
+      --text: #fff;
+      --error: #ff4757;
+      --success: #2ed573;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 👇 Add full background image here */
+    body {
+      min-height: 100vh;
+      background: url('temple.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: var(--text);
+      font-family: 'Inter', system-ui, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+      z-index: 0;
+    }
+
+    /* 👇 Optional overlay for readability */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(17, 18, 17, 0.55); /* dark overlay */
+      z-index: -1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      background: rgba(16, 16, 15, 0.45);
+      border-radius: 12px;
+      padding: 20px;
+      backdrop-filter: blur(6px);
+      position: relative;
+    }
+
+    .hidden { 
+      display: none !important; 
+    }
+
+    /* Music Player Styles */
+    .music-player {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+    }
+
+    .music-toggle {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.2rem;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    .music-toggle:hover {
+      background: #ffc107;
+      transform: scale(1.1);
+    }
+
+    .music-panel {
+      position: absolute;
+      top: 60px;
+      right: 0;
+      width: 320px;
+      background: rgba(16, 16, 15, 0.95);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+      border: 1px solid var(--accent);
+    }
+
+    .music-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .music-selectors {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .music-select {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid #444;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      width: 100%;
+    }
+
+    .songs-list {
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px;
+      padding: 5px;
+    }
+
+    .song-item {
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 6px;
+      margin-bottom: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .song-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .song-item.playing {
+      background: rgba(255, 213, 79, 0.2);
+      border-left: 3px solid var(--accent);
+    }
+
+    .play-pause-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .play-pause-btn:hover {
+      background: #ffc107;
+    }
+
+    .play-pause-btn:disabled {
+      background: #666;
+      cursor: not-allowed;
+    }
+
+    .volume-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .volume-slider {
+      flex: 1;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 5px;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+    }
+
+    .now-playing {
+      margin-top: 10px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    /* Key Test Section */
+    .key-test {
+      text-align: center;
+      width: 100%;
+    }
+
+    .key-test h1 {
+      color: var(--accent);
+      margin-bottom: 15px;
+      font-size: 2.5rem;
+      text-shadow: 0 0 10px rgba(57, 56, 55, 0.5);
+    }
+
+    .key-test p {
+      margin-bottom: 20px;
+      font-size: 1.2rem;
+      color: #ccc;
+    }
+
+    .image-container {
+      position: relative;
+      display: inline-block;
+      margin: 20px 0;
+      border-radius: 8px;
+      padding: 8px;
+      box-shadow: 0 0 40px rgba(11, 6, 6, 0.35);
+      background: rgba(32, 34, 34, 0.35);
+      overflow: hidden;
+    }
+
+    #horror-img {
+      width: 100%;
+      max-width: 760px;
+      height: 400px;
+      border-radius: 6px;
+      display: block;
+      border: 3px solid #800000;
+      filter: brightness(0.7) contrast(1.2);
+      cursor: pointer;
+      background-image: url('temple.jpg');
+      background-size: cover;
+      background-position: center;
+    }
+
+    #hidden-key {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      background: transparent;
+      border-radius: 50%;
+      cursor: pointer;
+      border: none;
+      z-index: 10;
+      opacity: 0;
+    }
+
+    .test-message {
+      margin-top: 20px;
+      font-weight: 600;
+      font-size: 1.2rem;
+      min-height: 30px;
+      color: var(--accent);
+    }
+
+    /* Hint System */
+    .hint-container {
+      margin-top: 20px;
+      padding: 15px;
+      background: rgba(237, 9, 169, 0.1);
+      border-radius: 8px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .hint-container button {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 10px;
+      transition: background 0.3s;
+    }
+
+    .hint-container button:hover {
+      background: #ffc107;
+    }
+
+    .hint-text {
+      font-style: italic;
+      color: #aaa;
+      margin-bottom: 10px;
+      min-height: 20px;
+    }
+
+    .answer-input {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid #444;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    /* Game Section */
+    #game-container {
+      width: 100%;
+      text-align: center;
+    }
+
+    #game-title {
+      color: var(--accent);
+      margin-bottom: 20px;
+      font-size: 2.5rem;
+      text-shadow: 0 0 10px rgba(15, 14, 10, 0.5);
+    }
+
+    /* Memory Game Styles */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+
+    #restart {
+      background: #222;
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    #restart:hover {
+      background: #333;
+    }
+
+    .stats {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      font-weight: 600;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .stats span {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+
+    #stars {
+      color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .card {
+      width: 70px;
+      height: 70px;
+      background: var(--card);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      user-select: none;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.25s;
+    }
+
+    .card.flipped {
+      background: var(--card-flip);
+      color: #000;
+      transform: scale(1.02);
+    }
+
+    .card.matched {
+      background: var(--accent);
+      color: #000;
+      box-shadow: 0 0 20px rgba(255, 213, 79, 0.85);
+      cursor: default;
+    }
+
+    canvas {
+      background: rgba(0,0,0,0.8);
+      border: 3px solid red;
+      border-radius: 10px;
+      margin: 15px 0;
+    }
+
+    /* School Arrangement Game Styles */
+    #school-game {
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .location-selection {
+      margin-bottom: 20px;
+    }
+
+    .location-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    .location-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+
+    .location-btn:hover {
+      background: #ffc107;
+      transform: scale(1.05);
+    }
+
+    .location-btn.active {
+      background: #ff5722;
+      color: white;
+    }
+
+    .arrangement-area {
+      display: flex;
+      gap: 20px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .items-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      width: 100%;
+      max-width: 400px;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+
+    .drop-zone {
+      width: 100%;
+      max-width: 400px;
+      min-height: 300px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px dashed var(--accent);
+      border-radius: 10px;
+      padding: 15px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-content: flex-start;
+    }
+
+    .draggable-item {
+      width: 70px;
+      height: 70px;
+      background: var(--card);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      cursor: grab;
+      transition: transform 0.2s;
+      user-select: none;
+    }
+
+    .draggable-item:hover {
+      transform: scale(1.05);
+    }
+
+    .draggable-item.dragging {
+      opacity: 0.5;
+    }
+
+    .game-instructions {
+      margin-top: 15px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .check-arrangement {
+      margin-top: 20px;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1.1rem;
+      transition: background 0.3s;
+    }
+
+    .check-arrangement:hover {
+      background: #ffc107;
+    }
+
+    .popup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 1000;
+    }
+
+    .popup-content {
+      width: 360px;
+      background: #cd70ae;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(33, 248, 223, 0.6);
+      border: 2px solid var(--accent);
+    }
+
+    #popup-message {
+      color: var(--accent);
+      font-size: 28px;
+      margin-bottom: 15px;
+    }
+
+    #score-message {
+      color: var(--text);
+      font-size: 18px;
+      margin-bottom: 25px;
+    }
+
+    .popup-actions {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    .popup button {
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: none;
+      background: #d16ac5;
+      color: #fff;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    .popup button:hover {
+      background: #3d3d54;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: repeat(4, 60px);
+      }
+
+      .card {
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+      }
+
+      .top-bar {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      #horror-img {
+        height: 300px;
+      }
+
+      canvas {
+        width: 100%;
+        height: auto;
+      }
+      
+      .arrangement-area {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .items-container, .drop-zone {
+        max-width: 100%;
+      }
+      
+      .music-player {
+        position: relative;
+        top: 0;
+        right: 0;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: center;
+      }
+      
+      .music-panel {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 90%;
+        max-width: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Music Player -->
+    <div class="music-player">
+      <button class="music-toggle" id="music-toggle">🎵</button>
+      <div class="music-panel hidden" id="music-panel">
+        <div class="music-controls">
+          <div class="music-selectors">
+            <select class="music-select" id="language-select">
+              <option value="">Select Language</option>
+              <option value="telugu">Telugu</option>
+              <option value="hindi">Hindi</option>
+              <option value="english">English</option>
+            </select>
+            
+            <select class="music-select" id="category-select" disabled>
+              <option value="">Select Category</option>
+              <option value="devotional">Devotional</option>
+              <option value="love">Love</option>
+              <option value="melody">Melody</option>
+              <option value="folk">Folk</option>
+            </select>
+          </div>
+          
+          <div class="songs-list" id="songs-list">
+            <div class="song-item">Select language and category first</div>
+          </div>
+          
+          <div class="now-playing" id="now-playing">No song playing</div>
+          
+          <div class="volume-control">
+            <span>🔊</span>
+            <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.1" value="0.5">
+          </div>
+          
+          <button class="play-pause-btn" id="play-pause-btn" disabled>Play</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Key Test Section -->
+    <section id="key-test" class="key-test">
+      <h1>🗝 Enter the Haunted House</h1>
+      <p>Find the hidden key to unlock the game...</p>
+
+      <div class="image-container" aria-hidden="false">
+        <!-- Haunted House Background Image -->
+        <img src="horror-house.jpg" alt="Haunted House" id="horror-img"> 
+        <!-- Completely invisible but interactive hotspot for the key -->
+        <button id="hidden-key" aria-label="Hidden key hotspot"></button>
+      </div>
+
+      <div class="hint-container">
+        <p class="hint-text" id="hint-text">Need a hint? Click the button below.</p>
+        <input type="text" class="answer-input hidden" id="answer-input" placeholder="Enter your answer...">
+        <button id="hint-button">Get Hint</button>
+        <button id="submit-answer" class="hidden">Submit Answer</button>
+      </div>
+
+      <p id="test-message" class="test-message" aria-live="polite"></p>
+    </section>
+
+    <!-- Game Container -->
+    <div id="game-container" class="hidden">
+      <h1 id="game-title">Haunted Mini Games</h1>
+
+      <!-- Level 1: Memory Game -->
+      <div id="memory-game" class="game-level">
+        <div class="top-bar">
+          <button id="restart">🔄 Restart</button>
+          <div class="stats">
+            <span id="level">Level: Easy</span>
+            <span id="timer">⏱ 00:00</span>
+            <span id="moves">Moves: 0</span>
+            <span id="stars">⭐⭐⭐</span>
+          </div>
+        </div>
+        <div id="grid" class="grid" role="grid" aria-label="Memory cards grid"></div>
+      </div>
+
+      <!-- Level 2: Temple Run -->
+      <div id="temple-run" class="game-level hidden">
+        <canvas id="templeCanvas" width="500" height="300"></canvas>
+        <p>Use ⬅️ ➡️ arrows to move, avoid 👻 ghosts!</p>
+      </div>
+
+      <!-- Level 3: Monkey Challenge -->
+      <div id="monkey-game" class="game-level hidden">
+        <canvas id="monkeyCanvas" width="500" height="300"></canvas>
+        <p>Catch 🍌 bananas, avoid 🔥 traps!</p>
+      </div>
+      
+      <!-- Level 4: School Arrangement Game -->
+      <div id="school-game" class="game-level hidden">
+        <div class="location-selection">
+          <h2>Select a Location to Arrange</h2>
+          <div class="location-buttons">
+            <button class="location-btn" data-location="school">🏫 School</button>
+            <button class="location-btn" data-location="library">📚 Library</button>
+            <button class="location-btn" data-location="playground">⚽ Playground</button>
+            <button class="location-btn" data-location="hospital">🏥 Hospital</button>
+            <button class="location-btn" data-location="kitchen">👨‍🍳 Kitchen</button>
+          </div>
+        </div>
+        
+        <div class="arrangement-area">
+          <div class="items-container" id="items-container">
+            <!-- Items will be dynamically added here -->
+          </div>
+          
+          <div class="drop-zone" id="drop-zone">
+            <p>Drag correct items here to arrange them</p>
+          </div>
+        </div>
+        
+        <div class="game-instructions">
+          <p>Drag and drop ONLY the correct items from the left container to the drop zone on the right. Select items that belong to the chosen location.</p>
+        </div>
+        
+        <button class="check-arrangement" id="check-arrangement">Check Arrangement</button>
+      </div>
+    </div>
+
+    <!-- Popup -->
+    <div id="popup" class="popup hidden" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="popup-content">
+        <h2 id="popup-message">🎉 You Win!</h2>
+        <p id="score-message"></p>
+        <div class="popup-actions">
+          <button id="nextLevel">➡️ Next Level</button>
+          <button id="playAgain">🔄 Play Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // DOM Elements
+    const keyTest = document.getElementById('key-test');
+    const hiddenKey = document.getElementById('hidden-key');
+    const horrorImg = document.getElementById('horror-img');
+    const testMessage = document.getElementById('test-message');
+    const gameContainer = document.getElementById('game-container');
+    const gameTitle = document.getElementById('game-title');
+    const memoryGame = document.getElementById('memory-game');
+    const templeRun = document.getElementById('temple-run');
+    const monkeyGame = document.getElementById('monkey-game');
+    const schoolGame = document.getElementById('school-game');
+    const grid = document.getElementById('grid');
+    const restartBtn = document.getElementById('restart');
+    const timerEl = document.getElementById('timer');
+    const movesEl = document.getElementById('moves');
+    const levelEl = document.getElementById('level');
+    const starsEl = document.getElementById('stars');
+    const popup = document.getElementById('popup');
+    const popupMessage = document.getElementById('popup-message');
+    const scoreMessage = document.getElementById('score-message');
+    const nextLevelBtn = document.getElementById('nextLevel');
+    const playAgainBtn = document.getElementById('playAgain');
+    const templeCanvas = document.getElementById('templeCanvas');
+    const monkeyCanvas = document.getElementById('monkeyCanvas');
+    const hintButton = document.getElementById('hint-button');
+    const hintText = document.getElementById('hint-text');
+    const answerInput = document.getElementById('answer-input');
+    const submitAnswer = document.getElementById('submit-answer');
+    const locationButtons = document.querySelectorAll('.location-btn');
+    const itemsContainer = document.getElementById('items-container');
+    const dropZone = document.getElementById('drop-zone');
+    const checkArrangementBtn = document.getElementById('check-arrangement');
+
+    // Music Player Elements
+    const musicToggle = document.getElementById('music-toggle');
+    const musicPanel = document.getElementById('music-panel');
+    const languageSelect = document.getElementById('language-select');
+    const categorySelect = document.getElementById('category-select');
+    const songsList = document.getElementById('songs-list');
+    const playPauseBtn = document.getElementById('play-pause-btn');
+    const volumeSlider = document.getElementById('volume-slider');
+    const nowPlaying = document.getElementById('now-playing');
+
+    // Game State
+    let currentLevel = 1;
+    let gameActive = false;
+    let timer = null;
+    let seconds = 0;
+    
+    // Music Player State
+    let audioPlayer = new Audio();
+    let isPlaying = false;
+    let currentSongIndex = -1;
+    let currentLanguage = '';
+    let currentCategory = '';
+    let currentSongs = [];
+    
+    // Hint System State
+    let currentHintIndex = -1;
+    let hintsUsed = 0;
+    const proverbs = [
+      {
+        hint: "What has teeth but cannot eat?",
+        answer: "key"
+      },
+      {
+        hint: "What opens doors but isn't a hand?",
+        answer: "key"
+      },
+      {
+        hint: "I have a head and a tail but no body. What am I?",
+        answer: "key"
+      },
+      {
+        hint: "What turns a lock without a key?",
+        answer: "key"
+      },
+      {
+        hint: "What has many keys but can't open any doors?",
+        answer: "keyboard"
+      }
+    ];
+    
+    // Memory Game State
+    let memoryCards = [];
+    let flippedCards = [];
+    let matchedCount = 0;
+    let moves = 0;
+    let stars = 3;
+    
+    // Temple Run State
+    let templeGameInterval = null;
+    let ghostSpawnInterval = null;
+    
+    // Monkey Game State
+    let monkeyGameInterval = null;
+    let bananaInterval = null;
+    let trapInterval = null;
+    
+    // School Arrangement Game State
+    let currentLocation = '';
+    let draggedItem = null;
+    
+    // Define items for each location with correct and incorrect items
+    const locationItems = {
+      school: {
+        correct: [
+          { id: 'book', emoji: '📚', name: 'Books' },
+          { id: 'pencil', emoji: '✏️', name: 'Pencil' },
+          { id: 'ruler', emoji: '📏', name: 'Ruler' },
+          { id: 'backpack', emoji: '🎒', name: 'Backpack' },
+          { id: 'apple', emoji: '🍎', name: 'Apple' },
+          { id: 'globe', emoji: '🌍', name: 'Globe' }
+        ],
+        incorrect: [
+          { id: 'hammer', emoji: '🔨', name: 'Hammer' },
+          { id: 'car', emoji: '🚗', name: 'Car' },
+          { id: 'pill', emoji: '💊', name: 'Medicine' },
+          { id: 'pan', emoji: '🍳', name: 'Frying Pan' }
+        ]
+      },
+      library: {
+        correct: [
+          { id: 'book', emoji: '📚', name: 'Books' },
+          { id: 'reading-glasses', emoji: '👓', name: 'Reading Glasses' },
+          { id: 'lamp', emoji: '💡', name: 'Lamp' },
+          { id: 'bookshelf', emoji: '📚', name: 'Bookshelf' },
+          { id: 'computer', emoji: '💻', name: 'Computer' },
+          { id: 'notebook', emoji: '📓', name: 'Notebook' }
+        ],
+        incorrect: [
+          { id: 'ball', emoji: '⚽', name: 'Ball' },
+          { id: 'stethoscope', emoji: '🩺', name: 'Stethoscope' },
+          { id: 'knife', emoji: '🔪', name: 'Knife' },
+          { id: 'fire', emoji: '🔥', name: 'Fire' }
+        ]
+      },
+      playground: {
+        correct: [
+          { id: 'ball', emoji: '⚽', name: 'Ball' },
+          { id: 'swing', emoji: '🔄', name: 'Swing' },
+          { id: 'slide', emoji: '🛝', name: 'Slide' },
+          { id: 'jump-rope', emoji: '🔄', name: 'Jump Rope' },
+          { id: 'sandbox', emoji: '🏖️', name: 'Sandbox' },
+          { id: 'seesaw', emoji: '⚖️', name: 'Seesaw' }
+        ],
+        incorrect: [
+          { id: 'book', emoji: '📚', name: 'Book' },
+          { id: 'laptop', emoji: '💻', name: 'Laptop' },
+          { id: 'pill', emoji: '💊', name: 'Medicine' },
+          { id: 'oven', emoji: '🔥', name: 'Oven' }
+        ]
+      },
+      hospital: {
+        correct: [
+          { id: 'stethoscope', emoji: '🩺', name: 'Stethoscope' },
+          { id: 'pill', emoji: '💊', name: 'Medicine' },
+          { id: 'syringe', emoji: '💉', name: 'Syringe' },
+          { id: 'bed', emoji: '🛏️', name: 'Hospital Bed' },
+          { id: 'ambulance', emoji: '🚑', name: 'Ambulance' },
+          { id: 'doctor', emoji: '👨‍⚕️', name: 'Doctor' }
+        ],
+        incorrect: [
+          { id: 'book', emoji: '📚', name: 'Book' },
+          { id: 'ball', emoji: '⚽', name: 'Ball' },
+          { id: 'pan', emoji: '🍳', name: 'Frying Pan' },
+          { id: 'tree', emoji: '🌳', name: 'Tree' }
+        ]
+      },
+      kitchen: {
+        correct: [
+          { id: 'knife', emoji: '🔪', name: 'Knife' },
+          { id: 'pan', emoji: '🍳', name: 'Frying Pan' },
+          { id: 'spoon', emoji: '🥄', name: 'Spoon' },
+          { id: 'oven', emoji: '🔥', name: 'Oven' },
+          { id: 'refrigerator', emoji: '❄️', name: 'Refrigerator' },
+          { id: 'chef', emoji: '👨‍🍳', name: 'Chef' }
+        ],
+        incorrect: [
+          { id: 'stethoscope', emoji: '🩺', name: 'Stethoscope' },
+          { id: 'book', emoji: '📚', name: 'Book' },
+          { id: 'swing', emoji: '🔄', name: 'Swing' },
+          { id: 'car', emoji: '🚗', name: 'Car' }
+        ]
+      }
+    };
+
+    // Motivational quotes for losing
+    const motivationalQuotes = [
+      "Every failure is a step closer to success. Try again!",
+      "Don't give up! Great things take time.",
+      "Mistakes are proof that you are trying. Keep going!",
+      "Success is not final, failure is not fatal: it is the courage to continue that counts.",
+      "The only real mistake is the one from which we learn nothing.",
+      "Fall seven times, stand up eight. You can do this!",
+      "Your potential is endless. Go out and show the world what you're made of.",
+      "Believe you can and you're halfway there."
+    ];
+
+    // Music Database with actual song URLs
+    const musicDatabase = {
+      telugu: {
+        devotional: [
+          { name: "Sri Rama Chandra", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+          { name: "Shiva Tandava Stotram", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+          { name: "Venkateswara Suprabhatam", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" }
+        ],
+        love: [
+          { name: "Nuvvunte Naa Jathaga", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" },
+          { name: "Ye Manishike Majili", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3" },
+          { name: "Ninnu Kori Varnam", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3" }
+        ],
+        melody: [
+          { name: "Ee Vela Nuvvu", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3" },
+          { name: "Neeve Neeve", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" },
+          { name: "Yedhi Yedhi", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3" }
+        ],
+        folk: [
+          { name: "Dheem Thana", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3" },
+          { name: "Siri Siri Muvva", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3" },
+          { name: "Bhoomi Bhaatala", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3" }
+        ]
+      },
+      hindi: {
+        devotional: [
+          { name: "Hanuman Chalisa", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-13.mp3" },
+          { name: "Shiv Aarti", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-14.mp3" },
+          { name: "Gayatri Mantra", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3" }
+        ],
+        love: [
+          { name: "Tum Hi Ho", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+          { name: "Pehla Nasha", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+          { name: "Tujhe Dekha Toh", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" }
+        ],
+        melody: [
+          { name: "Lag Jaa Gale", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" },
+          { name: "Ajeeb Dastan Hai", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3" },
+          { name: "Chaudhvin Ka Chand", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3" }
+        ],
+        folk: [
+          { name: "Chhap Tilak", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3" },
+          { name: "Kesariya Balam", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" },
+          { name: "Ghoomar", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3" }
+        ]
+      },
+      english: {
+        devotional: [
+          { name: "Amazing Grace", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3" },
+          { name: "Hallelujah", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3" },
+          { name: "Ave Maria", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3" }
+        ],
+        love: [
+          { name: "Perfect", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-13.mp3" },
+          { name: "Thinking Out Loud", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-14.mp3" },
+          { name: "All of Me", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3" }
+        ],
+        melody: [
+          { name: "Yesterday", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+          { name: "Hallelujah", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+          { name: "Sound of Silence", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" }
+        ],
+        folk: [
+          { name: "Country Roads", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" },
+          { name: "Blowin' in the Wind", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3" },
+          { name: "This Land is Your Land", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3" }
+        ]
+      }
+    };
+
+    // Initialize the game
+    function init() {
+      randomizeKey();
+      setupEventListeners();
+      setupMusicPlayer();
+    }
+
+    // Set up event listeners
+    function setupEventListeners() {
+      hiddenKey.addEventListener('click', handleKeyFound);
+      horrorImg.addEventListener('click', handleImageClick);
+      nextLevelBtn.addEventListener('click', goToNextLevel);
+      playAgainBtn.addEventListener('click', restartLevel);
+      restartBtn.addEventListener('click', restartMemoryGame);
+      hintButton.addEventListener('click', showHint);
+      submitAnswer.addEventListener('click', checkAnswer);
+      answerInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          checkAnswer();
+        }
+      });
+      
+      // School game event listeners
+      locationButtons.forEach(button => {
+        button.addEventListener('click', selectLocation);
+      });
+      
+      checkArrangementBtn.addEventListener('click', checkArrangement);
+      
+      // Drag and drop events
+      dropZone.addEventListener('dragover', handleDragOver);
+      dropZone.addEventListener('drop', handleDrop);
+      dropZone.addEventListener('dragenter', handleDragEnter);
+      dropZone.addEventListener('dragleave', handleDragLeave);
+    }
+
+    // Set up music player
+    function setupMusicPlayer() {
+      // Music toggle
+      musicToggle.addEventListener('click', function() {
+        musicPanel.classList.toggle('hidden');
+      });
+
+      // Language selection
+      languageSelect.addEventListener('change', function() {
+        const language = this.value;
+        if (language) {
+          categorySelect.disabled = false;
+          currentLanguage = language;
+          categorySelect.value = '';
+          songsList.innerHTML = '<div class="song-item">Select a category</div>';
+          playPauseBtn.disabled = true;
+          resetMusicPlayer();
+        } else {
+          categorySelect.disabled = true;
+          categorySelect.value = '';
+          songsList.innerHTML = '<div class="song-item">Select language and category first</div>';
+          playPauseBtn.disabled = true;
+          resetMusicPlayer();
+        }
+      });
+
+      // Category selection
+      categorySelect.addEventListener('change', function() {
+        const language = languageSelect.value;
+        const category = this.value;
+        
+        if (language && category) {
+          currentCategory = category;
+          populateSongsList(language, category);
+          playPauseBtn.disabled = false;
+        } else {
+          songsList.innerHTML = '<div class="song-item">Select a category</div>';
+          playPauseBtn.disabled = true;
+          resetMusicPlayer();
+        }
+      });
+
+      // Play/Pause button
+      playPauseBtn.addEventListener('click', togglePlayPause);
+
+      // Volume control
+      volumeSlider.addEventListener('input', function() {
+        audioPlayer.volume = this.value;
+      });
+
+      // Audio event listeners
+      audioPlayer.addEventListener('ended', function() {
+        playNextSong();
+      });
+
+      // Close music panel when clicking outside
+      document.addEventListener('click', function(event) {
+        if (!musicToggle.contains(event.target) && !musicPanel.contains(event.target)) {
+          musicPanel.classList.add('hidden');
+        }
+      });
+    }
+
+    // Reset music player state
+    function resetMusicPlayer() {
+      audioPlayer.pause();
+      isPlaying = false;
+      currentSongIndex = -1;
+      playPauseBtn.textContent = 'Play';
+      nowPlaying.textContent = 'No song playing';
+      currentSongs = [];
+    }
+
+    // Populate songs list based on language and category
+    function populateSongsList(language, category) {
+      currentSongs = musicDatabase[language][category];
+      songsList.innerHTML = '';
+      
+      if (currentSongs.length === 0) {
+        songsList.innerHTML = '<div class="song-item">No songs available</div>';
+        return;
+      }
+      
+      currentSongs.forEach((song, index) => {
+        const songItem = document.createElement('div');
+        songItem.className = 'song-item';
+        if (index === currentSongIndex) {
+          songItem.classList.add('playing');
+        }
+        songItem.innerHTML = `
+          <span>${index + 1}.</span>
+          <span>${song.name}</span>
+        `;
+        songItem.addEventListener('click', function() {
+          selectSong(index);
+        });
+        songsList.appendChild(songItem);
+      });
+    }
+
+    // Select a song to play
+    function selectSong(index) {
+      if (index < 0 || index >= currentSongs.length) return;
+      
+      // Remove playing class from all songs
+      const allSongs = songsList.querySelectorAll('.song-item');
+      allSongs.forEach(song => song.classList.remove('playing'));
+      
+      // Add playing class to selected song
+      allSongs[index].classList.add('playing');
+      
+      // Play the selected song
+      const song = currentSongs[index];
+      audioPlayer.src = song.url;
+      audioPlayer.volume = volumeSlider.value;
+      audioPlayer.play()
+        .then(() => {
+          isPlaying = true;
+          playPauseBtn.textContent = 'Pause';
+          currentSongIndex = index;
+          nowPlaying.textContent = `Now Playing: ${song.name}`;
+        })
+        .catch(error => {
+          console.error('Error playing song:', error);
+          alert('Error playing song. Please try another one.');
+        });
+    }
+
+    // Toggle play/pause
+    function togglePlayPause() {
+      if (!audioPlayer.src || currentSongIndex === -1) {
+        // If no song is selected, play the first one
+        if (currentSongs.length > 0) {
+          selectSong(0);
+        }
+        return;
+      }
+      
+      if (isPlaying) {
+        audioPlayer.pause();
+        playPauseBtn.textContent = 'Play';
+      } else {
+        audioPlayer.play()
+          .then(() => {
+            playPauseBtn.textContent = 'Pause';
+          })
+          .catch(error => {
+            console.error('Error playing song:', error);
+            alert('Error playing song. Please try another one.');
+          });
+      }
+      isPlaying = !isPlaying;
+    }
+
+    // Play next song in the list
+    function playNextSong() {
+      if (currentSongs.length === 0) return;
+      
+      currentSongIndex = (currentSongIndex + 1) % currentSongs.length;
+      selectSong(currentSongIndex);
+    }
+
+    // Handle clicks on the haunted house image
+    function handleImageClick(e) {
+      const rect = horrorImg.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      
+      // Check if click is near the hidden key
+      const keyRect = hiddenKey.getBoundingClientRect();
+      const keyX = keyRect.left - rect.left + 15; // Center of key
+      const keyY = keyRect.top - rect.top + 15;   // Center of key
+      
+      const distance = Math.sqrt(Math.pow(x - keyX, 2) + Math.pow(y - keyY, 2));
+      
+      if (distance < 30) { // If click is within 30px of key center
+        handleKeyFound();
+      } else {
+        // Show hint message
+        testMessage.textContent = 'Keep searching... the key is hidden somewhere in the house';
+        setTimeout(() => {
+          testMessage.textContent = '';
+        }, 2000);
+      }
+    }
+
+    // Randomize key position
+    function randomizeKey() {
+      const containerWidth = horrorImg.offsetWidth;
+      const containerHeight = horrorImg.offsetHeight;
+      
+      // Ensure key stays within the image boundaries
+      const x = Math.random() * (containerWidth - 30);
+      const y = Math.random() * (containerHeight - 30);
+
+      hiddenKey.style.left = `${x}px`;
+      hiddenKey.style.top = `${y}px`;
+    }
+
+    // Show a hint to the user
+    function showHint() {
+      hintsUsed++;
+      
+      // Get a random hint that hasn't been shown yet
+      if (currentHintIndex === -1 || Math.random() > 0.7) {
+        currentHintIndex = Math.floor(Math.random() * proverbs.length);
+      }
+      
+      hintText.textContent = `Hint (${hintsUsed}): ${proverbs[currentHintIndex].hint}`;
+      answerInput.classList.remove('hidden');
+      submitAnswer.classList.remove('hidden');
+      hintButton.textContent = 'Get Another Hint';
+      
+      // Make the key slightly easier to find after using hints
+      if (hintsUsed >= 2) {
+        hiddenKey.style.opacity = '0.2';
+      }
+      
+      if (hintsUsed >= 3) {
+        hiddenKey.style.opacity = '0.5';
+      }
+    }
+
+    // Check if the user's answer is correct
+    function checkAnswer() {
+      const userAnswer = answerInput.value.trim().toLowerCase();
+      const correctAnswer = proverbs[currentHintIndex].answer;
+      
+      if (userAnswer === correctAnswer) {
+        testMessage.textContent = 'Correct! The key is now easier to find.';
+        hiddenKey.style.opacity = '0.7';
+        
+        // Automatically proceed to the game if answer is correct
+        setTimeout(() => {
+          handleKeyFound();
+        }, 1000);
+      } else {
+        testMessage.textContent = 'Not quite right. Try again or get another hint.';
+        setTimeout(() => {
+          testMessage.textContent = '';
+        }, 3000);
+      }
+      
+      answerInput.value = '';
+    }
+
+    // Handle key found event
+    function handleKeyFound() {
+      testMessage.textContent = '✅ Key Found! The gate opens...';
+      hiddenKey.disabled = true;
+      setTimeout(() => {
+        keyTest.classList.add('hidden');
+        gameContainer.classList.remove('hidden');
+        startLevel(currentLevel);
+      }, 900);
+    }
+
+    // Start a specific level
+    function startLevel(level) {
+      // Hide all game levels first
+      memoryGame.classList.add('hidden');
+      templeRun.classList.add('hidden');
+      monkeyGame.classList.add('hidden');
+      schoolGame.classList.add('hidden');
+      
+      // Show and start the current level
+      if (level === 1) {
+        gameTitle.textContent = "Haunted Memory Game";
+        memoryGame.classList.remove('hidden');
+        startMemoryGame();
+      } else if (level === 2) {
+        gameTitle.textContent = "Haunted Temple Run";
+        templeRun.classList.remove('hidden');
+        startTempleRun();
+      } else if (level === 3) {
+        gameTitle.textContent = "Haunted Monkey Game";
+        monkeyGame.classList.remove('hidden');
+        startMonkeyGame();
+      } else if (level === 4) {
+        gameTitle.textContent = "Location Arrangement Game";
+        schoolGame.classList.remove('hidden');
+        startSchoolGame();
+      }
+    }
+
+    // Memory Game Functions
+    function startMemoryGame() {
+      resetMemoryGame();
+      createMemoryBoard();
+      startTimer();
+    }
+    
+    function resetMemoryGame() {
+      clearInterval(timer);
+      timer = null;
+      seconds = 0;
+      moves = 0;
+      matchedCount = 0;
+      flippedCards = [];
+      stars = 3;
+      gameActive = false;
+      movesEl.textContent = `Moves: 0`;
+      timerEl.textContent = `⏱ 00:00`;
+      updateStars(3);
+    }
+    
+    function createMemoryBoard() {
+      const icons = ["🍎", "🍓", "🍊", "🍇", "🍋", "🍉", "🥝", "🍍"];
+      memoryCards = shuffle([...icons, ...icons]);
+      
+      grid.innerHTML = '';
+      grid.style.gridTemplateColumns = `repeat(4, 70px)`;
+      
+      matchedCount = 0;
+      moves = 0;
+      movesEl.textContent = `Moves: ${moves}`;
+      
+      memoryCards.forEach((icon, idx) => {
+        const card = document.createElement('button');
+        card.className = 'card';
+        card.type = 'button';
+        card.dataset.icon = icon;
+        card.dataset.index = idx;
+        card.setAttribute('aria-label', 'Memory card');
+        card.textContent = '❓';
+        card.addEventListener('click', flipCard);
+        grid.appendChild(card);
+      });
+    }
+    
+    function flipCard(e) {
+      if (!gameActive) {
+        gameActive = true;
+        startTimer();
+      }
+      
+      const card = e.currentTarget;
+      if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+      if (flippedCards.length === 2) return;
+      
+      card.classList.add('flipped');
+      card.textContent = card.dataset.icon;
+      flippedCards.push(card);
+      
+      if (flippedCards.length === 2) {
+        moves++;
+        movesEl.textContent = `Moves: ${moves}`;
+        updateStars();
+        setTimeout(checkMatch, 600);
+      }
+    }
+    
+    function checkMatch() {
+      if (flippedCards.length < 2) return;
+      const [a, b] = flippedCards;
+      
+      if (a.dataset.icon === b.dataset.icon) {
+        a.classList.add('matched');
+        b.classList.add('matched');
+        matchedCount += 2;
+        
+        if (matchedCount === memoryCards.length) {
+          clearInterval(timer);
+          showWin(true, "Memory Game Completed!");
+        }
+      } else {
+        a.classList.remove('flipped');
+        a.textContent = '❓';
+        b.classList.remove('flipped');
+        b.textContent = '❓';
+      }
+      flippedCards = [];
+    }
+    
+    function updateStars(force = null) {
+      if (force !== null) {
+        stars = force;
+      } else {
+        if (moves > 20 || seconds > 60) stars = 1;
+        else if (moves > 14 || seconds > 45) stars = 2;
+        else stars = 3;
+      }
+      
+      starsEl.textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+    }
+    
+    function restartMemoryGame() {
+      resetMemoryGame();
+      createMemoryBoard();
+    }
+
+    // Temple Run Game Functions - FIXED VERSION
+    function startTempleRun() {
+      const ctx = templeCanvas.getContext('2d');
+      let player = { x: 220, y: 250, width: 40, height: 40 };
+      let ghosts = [];
+      let score = 0;
+      let gameOver = false;
+      
+      // Load ghost image
+      const ghostImage = new Image();
+      ghostImage.src = 'ghost.png';
+      
+      // Clear any existing intervals
+      if (templeGameInterval) clearInterval(templeGameInterval);
+      if (ghostSpawnInterval) clearInterval(ghostSpawnInterval);
+      
+      function spawnGhost() {
+        ghosts.push({ 
+          x: Math.random() * (templeCanvas.width - 40), 
+          y: -40, 
+          width: 40, 
+          height: 40,
+          speed: 2 + Math.random() * 2
+        });
+      }
+      
+      function update() {
+        // Update ghost positions
+        for (let i = ghosts.length - 1; i >= 0; i--) {
+          ghosts[i].y += ghosts[i].speed;
+          
+          // Remove ghosts that are off screen
+          if (ghosts[i].y > templeCanvas.height) {
+            ghosts.splice(i, 1);
+            score++;
+          }
+          
+          // Check for collisions
+          if (!gameOver && 
+              player.x < ghosts[i].x + ghosts[i].width && 
+              player.x + player.width > ghosts[i].x && 
+              player.y < ghosts[i].y + ghosts[i].height && 
+              player.y + player.height > ghosts[i].y) {
+            gameOver = true;
+          }
+        }
+      }
+      
+      function draw() {
+        // Clear canvas
+        ctx.fillStyle = "black";
+        ctx.fillRect(0, 0, templeCanvas.width, templeCanvas.height);
+        
+        // Draw player
+        ctx.fillStyle = "blue";
+        ctx.fillRect(player.x, player.y, player.width, player.height);
+        
+        // Draw ghosts
+        ghosts.forEach(ghost => {
+          // Try to draw ghost image, fall back to rectangle if image not loaded
+          if (ghostImage.complete && ghostImage.naturalHeight !== 0) {
+            ctx.drawImage(ghostImage, ghost.x, ghost.y, ghost.width, ghost.height);
+          } else {
+            // Fallback: draw rectangle ghost
+            ctx.fillStyle = "white";
+            ctx.fillRect(ghost.x, ghost.y, ghost.width, ghost.height);
+            // Draw ghost eyes
+            ctx.fillStyle = "black";
+            ctx.fillRect(ghost.x + 10, ghost.y + 10, 5, 5);
+            ctx.fillRect(ghost.x + 25, ghost.y + 10, 5, 5);
+          }
+        });
+        
+        // Draw score
+        ctx.fillStyle = "white";
+        ctx.font = "16px Arial";
+        ctx.fillText("Score: " + score, 20, 20);
+      }
+      
+      function gameLoop() {
+        if (gameOver) {
+          clearInterval(templeGameInterval);
+          clearInterval(ghostSpawnInterval);
+          window.removeEventListener('keydown', handleTempleKeys);
+          showWin(false, "Game Over! Score: " + score);
+          return;
+        }
+        
+        if (score >= 20) {
+          clearInterval(templeGameInterval);
+          clearInterval(ghostSpawnInterval);
+          window.removeEventListener('keydown', handleTempleKeys);
+          showWin(true, "Temple Run Completed! Score: " + score);
+          return;
+        }
+        
+        update();
+        draw();
+      }
+      
+      function handleTempleKeys(e) {
+        if (e.key === "ArrowLeft" && player.x > 0) player.x -= 20;
+        if (e.key === "ArrowRight" && player.x < templeCanvas.width - player.width) player.x += 20;
+      }
+      
+      // Add event listener for keyboard controls
+      window.addEventListener('keydown', handleTempleKeys);
+      
+      // Start game loop and ghost spawning
+      templeGameInterval = setInterval(gameLoop, 1000/60); // 60 FPS
+      ghostSpawnInterval = setInterval(spawnGhost, 1000); // Spawn a ghost every second
+    }
+
+    // Monkey Game Functions - FIXED VERSION
+    function startMonkeyGame() {
+      const ctx = monkeyCanvas.getContext('2d');
+      let monkey = { x: 220, y: 250, width: 40, height: 40 };
+      let bananas = [], traps = [], score = 0;
+      let gameOver = false;
+      
+      // Load images
+      const monkeyImage = new Image();
+      monkeyImage.src = 'monkey.png';
+      
+      const bananaImage = new Image();
+      bananaImage.src = 'banana.png';
+      
+      const trapImage = new Image();
+      trapImage.src = 'trap.png';
+      
+      function spawnBanana() {
+        bananas.push({ 
+          x: Math.random() * (monkeyCanvas.width - 20), 
+          y: -20, 
+          width: 20, 
+          height: 20,
+          speed: 2 + Math.random()
+        });
+      }
+      
+      function spawnTrap() {
+        traps.push({ 
+          x: Math.random() * (monkeyCanvas.width - 30), 
+          y: -20, 
+          width: 30, 
+          height: 30,
+          speed: 3 + Math.random() * 2
+        });
+      }
+      
+      function update() {
+        // Update bananas
+        for (let i = bananas.length - 1; i >= 0; i--) {
+          bananas[i].y += bananas[i].speed;
+          
+          // Remove bananas that are off screen
+          if (bananas[i].y > monkeyCanvas.height) {
+            bananas.splice(i, 1);
+          }
+          
+          // Check for banana collisions
+          if (!gameOver && 
+              monkey.x < bananas[i].x + bananas[i].width && 
+              monkey.x + monkey.width > bananas[i].x && 
+              monkey.y < bananas[i].y + bananas[i].height && 
+              monkey.y + monkey.height > bananas[i].y) {
+            bananas.splice(i, 1);
+            score++;
+          }
+        }
+        
+        // Update traps
+        for (let i = traps.length - 1; i >= 0; i--) {
+          traps[i].y += traps[i].speed;
+          
+          // Remove traps that are off screen
+          if (traps[i].y > monkeyCanvas.height) {
+            traps.splice(i, 1);
+          }
+          
+          // Check for trap collisions
+          if (!gameOver && 
+              monkey.x < traps[i].x + traps[i].width && 
+              monkey.x + monkey.width > traps[i].x && 
+              monkey.y < traps[i].y + traps[i].height && 
+              monkey.y + monkey.height > traps[i].y) {
+            gameOver = true;
+          }
+        }
+      }
+      
+      function draw() {
+        // Clear canvas
+        ctx.fillStyle = "black";
+        ctx.fillRect(0, 0, monkeyCanvas.width, monkeyCanvas.height);
+        
+        // Draw monkey
+        if (monkeyImage.complete && monkeyImage.naturalHeight !== 0) {
+          ctx.drawImage(monkeyImage, monkey.x, monkey.y, monkey.width, monkey.height);
+        } else {
+          // Fallback: draw rectangle monkey
+          ctx.fillStyle = "brown";
+          ctx.fillRect(monkey.x, monkey.y, monkey.width, monkey.height);
+        }
+        
+        // Draw bananas
+        bananas.forEach(banana => {
+          if (bananaImage.complete && bananaImage.naturalHeight !== 0) {
+            ctx.drawImage(bananaImage, banana.x, banana.y, banana.width, banana.height);
+          } else {
+            // Fallback: draw rectangle banana
+            ctx.fillStyle = "yellow";
+            ctx.fillRect(banana.x, banana.y, banana.width, banana.height);
+          }
+        });
+        
+        // Draw traps
+        traps.forEach(trap => {
+          if (trapImage.complete && trapImage.naturalHeight !== 0) {
+            ctx.drawImage(trapImage, trap.x, trap.y, trap.width, trap.height);
+          } else {
+            // Fallback: draw rectangle trap
+            ctx.fillStyle = "red";
+            ctx.fillRect(trap.x, trap.y, trap.width, trap.height);
+          }
+        });
+        
+        // Draw score
+        ctx.fillStyle = "white";
+        ctx.font = "16px Arial";
+        ctx.fillText("Score: " + score, 20, 20);
+      }
+      
+      function gameLoop() {
+        if (gameOver) {
+          clearInterval(monkeyGameInterval);
+          clearInterval(bananaInterval);
+          clearInterval(trapInterval);
+          window.removeEventListener('keydown', handleMonkeyKeys);
+          showWin(false, "Game Over! Score: " + score);
+          return;
+        }
+        
+        if (score >= 10) {
+          clearInterval(monkeyGameInterval);
+          clearInterval(bananaInterval);
+          clearInterval(trapInterval);
+          window.removeEventListener('keydown', handleMonkeyKeys);
+          showWin(true, "Monkey Game Completed! Score: " + score);
+          return;
+        }
+        
+        update();
+        draw();
+      }
+      
+      function handleMonkeyKeys(e) {
+        if (e.key === "ArrowLeft" && monkey.x > 0) monkey.x -= 20;
+        if (e.key === "ArrowRight" && monkey.x < monkeyCanvas.width - monkey.width) monkey.x += 20;
+      }
+      
+      window.addEventListener('keydown', handleMonkeyKeys);
+      monkeyGameInterval = setInterval(gameLoop, 1000/60); // 60 FPS
+      bananaInterval = setInterval(spawnBanana, 2000);
+      trapInterval = setInterval(spawnTrap, 2500);
+    }
+    
+    // School Arrangement Game Functions
+    function startSchoolGame() {
+      // Reset the game state
+      currentLocation = '';
+      itemsContainer.innerHTML = '';
+      dropZone.innerHTML = '<p>Drag correct items here to arrange them</p>';
+      
+      // Set default location
+      selectLocation({ target: document.querySelector('.location-btn[data-location="school"]') });
+    }
+    
+    function selectLocation(e) {
+      const location = e.target.dataset.location;
+      currentLocation = location;
+      
+      // Update active button
+      locationButtons.forEach(btn => {
+        btn.classList.remove('active');
+      });
+      e.target.classList.add('active');
+      
+      // Clear containers
+      itemsContainer.innerHTML = '';
+      dropZone.innerHTML = '<p>Drag correct items here to arrange them</p>';
+      
+      // Combine correct and incorrect items and shuffle them
+      const allItems = [...locationItems[location].correct, ...locationItems[location].incorrect];
+      const shuffledItems = shuffle(allItems);
+      
+      // Add items to the items container
+      shuffledItems.forEach(item => {
+        const itemElement = document.createElement('div');
+        itemElement.className = 'draggable-item';
+        itemElement.draggable = true;
+        itemElement.dataset.id = item.id;
+        itemElement.dataset.name = item.name;
+        itemElement.dataset.correct = locationItems[location].correct.some(correctItem => correctItem.id === item.id);
+        itemElement.textContent = item.emoji;
+        itemElement.setAttribute('aria-label', item.name);
+        
+        // Add drag events
+        itemElement.addEventListener('dragstart', handleDragStart);
+        itemElement.addEventListener('dragend', handleDragEnd);
+        
+        itemsContainer.appendChild(itemElement);
+      });
+    }
+    
+    function handleDragStart(e) {
+      draggedItem = e.target;
+      e.target.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', e.target.dataset.id);
+    }
+    
+    function handleDragEnd(e) {
+      e.target.classList.remove('dragging');
+    }
+    
+    function handleDragOver(e) {
+      e.preventDefault();
+    }
+    
+    function handleDragEnter(e) {
+      e.preventDefault();
+      dropZone.classList.add('drag-over');
+    }
+    
+    function handleDragLeave(e) {
+      dropZone.classList.remove('drag-over');
+    }
+    
+    function handleDrop(e) {
+      e.preventDefault();
+      dropZone.classList.remove('drag-over');
+      
+      const id = e.dataTransfer.getData('text/plain');
+      const item = document.querySelector(`.draggable-item[data-id="${id}"]`);
+      
+      if (item && !dropZone.contains(item)) {
+        const clone = item.cloneNode(true);
+        clone.addEventListener('dragstart', handleDragStart);
+        clone.addEventListener('dragend', handleDragEnd);
+        dropZone.appendChild(clone);
+        
+        // Remove the original item from items container
+        item.remove();
+      }
+    }
+    
+    function checkArrangement() {
+      const itemsInDropZone = dropZone.querySelectorAll('.draggable-item');
+      
+      if (itemsInDropZone.length === 0) {
+        alert('Please arrange some items in the drop zone first!');
+        return;
+      }
+      
+      // Check if all items in drop zone are correct and no incorrect items are present
+      let allCorrect = true;
+      let correctCount = 0;
+      
+      itemsInDropZone.forEach(item => {
+        if (item.dataset.correct === 'true') {
+          correctCount++;
+        } else {
+          allCorrect = false;
+        }
+      });
+      
+      // Win condition: All items in drop zone are correct AND we have at least 4 correct items
+      if (allCorrect && correctCount >= 4) {
+        const awardMessage = "🏆 Congratulations! You got selected for international selections! 🏆";
+        const locationName = document.querySelector('.location-btn.active').textContent;
+        showWin(true, `${awardMessage}\n\nYou perfectly arranged the ${locationName}!`);
+      } else {
+        const randomQuote = motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)];
+        showWin(false, `You lost the game.\n\n${randomQuote}`);
+      }
+    }
+
+    // Timer Function
+    function startTimer() {
+      if (timer) clearInterval(timer);
+      timer = setInterval(() => {
+        seconds++;
+        timerEl.textContent = `⏱ ${formatTime(seconds)}`;
+        updateStars();
+      }, 1000);
+    }
+
+    // Show win/lose popup
+    function showWin(isWin, message) {
+      popup.classList.remove('hidden');
+      popup.setAttribute('aria-hidden', 'false');
+      popupMessage.textContent = isWin ? "🎉 You Win!" : "💀 Game Over!";
+      scoreMessage.textContent = message;
+      
+      // Hide both buttons first
+      nextLevelBtn.classList.add('hidden');
+      playAgainBtn.classList.add('hidden');
+      
+      // Show appropriate button
+      if (isWin) {
+        if (currentLevel < 4) {
+          nextLevelBtn.classList.remove('hidden');
+        } else {
+          playAgainBtn.textContent = "🎮 Play Again";
+          playAgainBtn.classList.remove('hidden');
+        }
+      } else {
+        playAgainBtn.textContent = "🔄 Try Again";
+        playAgainBtn.classList.remove('hidden');
+      }
+    }
+
+    // Go to next level
+    function goToNextLevel() {
+      popup.classList.add('hidden');
+      popup.setAttribute('aria-hidden', 'true');
+      currentLevel++;
+      startLevel(currentLevel);
+    }
+
+    // Restart current level
+    function restartLevel() {
+      popup.classList.add('hidden');
+      popup.setAttribute('aria-hidden', 'true');
+      startLevel(currentLevel);
+    }
+
+    // Helper Functions
+    function shuffle(arr) {
+      return arr.sort(() => Math.random() - 0.5);
+    }
+    
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+    
+    function capitalize(s) {
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    // Initialize the game when page loads
+    window.onload = init;
+  </script>
+</body>
+</html>
